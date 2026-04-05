@@ -1,0 +1,71 @@
+{
+  "policies": [
+    {
+      "name": "require-tags",
+      "display_name": "Require mandatory tags on all resources",
+      "effect": "deny",
+      "required_tags": ["Environment", "CostCenter", "Owner", "Project"],
+      "scope": "/providers/Microsoft.Management/managementGroups/mg-production"
+    },
+    {
+      "name": "allowed-locations",
+      "display_name": "Restrict resource deployment to approved regions",
+      "effect": "deny",
+      "allowed_values": ["uksouth", "ukwest", "northeurope", "westeurope"],
+      "scope": "/providers/Microsoft.Management/managementGroups/mg-root"
+    },
+    {
+      "name": "allowed-vm-skus",
+      "display_name": "Restrict VM SKUs to approved sizes",
+      "effect": "deny",
+      "allowed_values": ["Standard_B2s", "Standard_D2s_v3", "Standard_D4s_v3", "Standard_E2s_v3"],
+      "scope": "/providers/Microsoft.Management/managementGroups/mg-production"
+    },
+    {
+      "name": "enforce-https",
+      "display_name": "Enforce HTTPS on storage accounts",
+      "effect": "deny",
+      "scope": "/providers/Microsoft.Management/managementGroups/mg-root"
+    },
+    {
+      "name": "deny-public-ip",
+      "display_name": "Deny public IP address creation",
+      "effect": "deny",
+      "scope": "/providers/Microsoft.Management/managementGroups/mg-production"
+    }
+  ],
+  "rbac_roles": [
+    {
+      "name": "Platform-Reader",
+      "permissions": ["Microsoft.Resources/subscriptions/read", "Microsoft.Resources/resourceGroups/read"],
+      "assignable_scopes": ["/subscriptions/{subscription_id}"]
+    },
+    {
+      "name": "Terraform-Deployer",
+      "permissions": [
+        "Microsoft.Resources/deployments/*",
+        "Microsoft.Resources/resourceGroups/*",
+        "Microsoft.Network/virtualNetworks/*",
+        "Microsoft.Web/sites/*",
+        "Microsoft.KeyVault/vaults/*",
+        "Microsoft.Storage/storageAccounts/*"
+      ],
+      "assignable_scopes": ["/subscriptions/{subscription_id}"]
+    },
+    {
+      "name": "Security-Auditor",
+      "permissions": [
+        "Microsoft.Authorization/policyAssignments/read",
+        "Microsoft.Authorization/roleAssignments/read",
+        "Microsoft.Resources/subscriptions/resourceGroups/read"
+      ],
+      "assignable_scopes": ["/providers/Microsoft.Management/managementGroups/mg-root"]
+    }
+  ],
+  "management_groups": [
+    {"name": "mg-root", "display_name": "Root Management Group", "parent": null},
+    {"name": "mg-production", "display_name": "Production", "parent": "mg-root"},
+    {"name": "mg-staging", "display_name": "Staging", "parent": "mg-root"},
+    {"name": "mg-development", "display_name": "Development", "parent": "mg-root"}
+  ]
+}

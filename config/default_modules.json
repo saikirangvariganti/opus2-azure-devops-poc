@@ -1,0 +1,57 @@
+{
+  "modules": [
+    {
+      "name": "vnet",
+      "source": "modules/networking/vnet",
+      "version": "2.1.0",
+      "provider": "azurerm",
+      "resources": ["azurerm_virtual_network", "azurerm_subnet"],
+      "variables": ["address_space", "subnets", "resource_group_name", "location", "tags"],
+      "outputs": ["vnet_id", "subnet_ids"]
+    },
+    {
+      "name": "app_service",
+      "source": "modules/compute/app_service",
+      "version": "1.4.0",
+      "provider": "azurerm",
+      "resources": ["azurerm_app_service_plan", "azurerm_linux_web_app"],
+      "variables": ["sku_name", "app_settings", "resource_group_name", "location", "tags"],
+      "outputs": ["app_service_id", "default_hostname"]
+    },
+    {
+      "name": "key_vault",
+      "source": "modules/security/key_vault",
+      "version": "1.2.0",
+      "provider": "azurerm",
+      "resources": ["azurerm_key_vault", "azurerm_key_vault_access_policy"],
+      "variables": ["tenant_id", "sku_name", "access_policies", "resource_group_name", "location", "tags"],
+      "outputs": ["vault_id", "vault_uri"]
+    },
+    {
+      "name": "storage_account",
+      "source": "modules/storage/storage_account",
+      "version": "1.3.0",
+      "provider": "azurerm",
+      "resources": ["azurerm_storage_account", "azurerm_storage_container"],
+      "variables": ["account_tier", "replication_type", "containers", "resource_group_name", "location", "tags"],
+      "outputs": ["storage_account_id", "primary_blob_endpoint"]
+    },
+    {
+      "name": "aks",
+      "source": "modules/compute/aks",
+      "version": "3.0.1",
+      "provider": "azurerm",
+      "resources": ["azurerm_kubernetes_cluster", "azurerm_kubernetes_cluster_node_pool"],
+      "variables": ["node_count", "vm_size", "kubernetes_version", "resource_group_name", "location", "tags"],
+      "outputs": ["cluster_id", "kube_config", "fqdn"]
+    }
+  ],
+  "remote_state": {
+    "backend": "azurerm",
+    "config": {
+      "resource_group_name": "rg-terraform-state",
+      "storage_account_name": "stterraformstate",
+      "container_name": "tfstate"
+    }
+  }
+}
